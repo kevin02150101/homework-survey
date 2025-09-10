@@ -1,6 +1,4 @@
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('DOM 加載完成，開始繪製圖表...');
-    
     // 平滑捲動
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
@@ -17,88 +15,83 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-
-    // 計算統計數據的函數
-    function calculateStatistics(data) {
-        // 計算加權平均值和標準差
-        let totalWeightedValue = 0;
-        let totalPercentage = 0;
-        
-        // 計算平均值
-        data.forEach(item => {
-            totalWeightedValue += item.value * item.percentage;
-            totalPercentage += item.percentage;
-        });
-        
-        const mean = totalWeightedValue / totalPercentage;
-        
-        // 計算標準差
-        let sumSquaredDiffs = 0;
-        
-        data.forEach(item => {
-            const diff = item.value - mean;
-            sumSquaredDiffs += (diff * diff) * item.percentage;
-        });
-        
-        const variance = sumSquaredDiffs / totalPercentage;
-        const stdDev = Math.sqrt(variance);
-        
-        // 計算中位數（使用累計百分比）
-        let cumulativePercentage = 0;
-        let median = 0;
-        
-        // 按值排序
-        const sortedData = [...data].sort((a, b) => a.value - b.value);
-        
-        // 找到累計百分比超過 50% 的值
-        for (let i = 0; i < sortedData.length; i++) {
-            cumulativePercentage += sortedData[i].percentage;
-            if (cumulativePercentage >= 50) {
-                // 線性插值計算更精確的中位數
-                if (i > 0) {
-                    const prevCumulative = cumulativePercentage - sortedData[i].percentage;
-                    const proportion = (50 - prevCumulative) / (cumulativePercentage - prevCumulative);
-                    median = sortedData[i-1].value + proportion * (sortedData[i].value - sortedData[i-1].value);
-                } else {
-                    median = sortedData[i].value;
-                }
-                break;
-            }
-        }
-        
-        return {
-            mean: mean,
-            median: median,
-            stdDev: stdDev
-        };
-    }
     
-    // 生成正態分布曲線數據
-    function generateNormalCurve(mean, stdDev, count) {
+    // 正態分布曲線生成函數
+    function generateNormalDistributionData(mean, stdDev, points, maxPercentage) {
         const data = [];
-        const labels = [];
-        const min = mean - 3 * stdDev;
-        const max = mean + 3 * stdDev;
-        const step = (max - min) / (count - 1);
+        const step = (6 * stdDev) / (points - 1);
         
-        for (let i = 0; i < count; i++) {
-            const x = min + step * i;
-            labels.push(x.toFixed(1));
-            
-            // 正態分布公式
-            const exponent = -Math.pow(x - mean, 2) / (2 * Math.pow(stdDev, 2));
-            const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * Math.exp(exponent);
+        for (let i = 0; i < points; i++) {
+            const x = mean - 3 * stdDev + i * step;
+            // 計算正態分布的概率密度
+            const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
+                      Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
             data.push(y);
         }
         
-        // 規範化數值
-        const maxValue = Math.max(...data);
-        const scaledData = data.map(y => (y / maxValue) * 70); // 縮放到最大值為70
+        // 找出最大值並進行縮放
+        const maxY = Math.max(...data);
+        const scaledData = data.map(y => (y / maxY) * maxPercentage);
         
-        return { labels, data: scaledData };
+        return scaledData;
+    }
+    
+    // 生成正態分布曲線的標籤（x軸值）
+    function generateDistributionLabels(mean, stdDev, points) {
+        const labels = [];
+        const step = (6 * stdDev) / (points - 1);
+        
+        for (let i = 0; i < points; i++) {
+            const x = mean - 3 * stdDev + i * step;
+            labels.push(x.toFixed(1));
+        }
+        
+        return labels;
     }
 
-    // 作業時間數據
+    // 設置通用圖表樣式
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top',
+                labels: {
+                    font: {
+                        size: 14
+                    }
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return context.dataset.label + ': ' + context.parsed.y + '%';
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Percentage (%)'
+                }
+            },
+            x: {
+                title: {
+                    display: true,
+                    text: 'Hours/Minutes'
+                }
+            }
+        }
+    };
+    
+    // 顏色設定
+    const backgroundColor = 'rgba(54, 162, 235, 0.7)';
+    const borderColor = 'rgba(54, 162, 235, 1)';
+    
+    // Homework Time Statistical Analysis
     const homeworkData = [
         { category: 'Less than 1 hour', value: 0.5, percentage: 17.4 },
         { category: '1-2 hours', value: 1.5, percentage: 65.2 },
@@ -106,71 +99,101 @@ document.addEventListener('DOMContentLoaded', function() {
         { category: '4+ hours', value: 4.5, percentage: 4.4 }
     ];
     
-    // 計算作業時間統計數據
+    // Calculate statistics for homework time
     const homeworkStats = calculateStatistics(homeworkData);
-    console.log('作業時間統計數據:', homeworkStats);
     
-    // 生成作業時間正態曲線
-    const homeworkCurve = generateNormalCurve(homeworkStats.mean, homeworkStats.stdDev, 50);
+    // Homework Time Chart
+    const homeworkCtx = document.getElementById('homeworkChart').getContext('2d');
     
-    // 繪製作業時間圖
-    try {
-        console.log('繪製作業時間圖表');
-        const homeworkCtx = document.getElementById('homeworkChart').getContext('2d');
-        new Chart(homeworkCtx, {
-            type: 'line',
-            data: {
-                labels: homeworkCurve.labels,
-                datasets: [{
-                    label: 'Normal Distribution',
-                    data: homeworkCurve.data,
+    const points = 50; // 曲線的平滑度
+    const maxHomeworkPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
+    
+    // 生成正態分布的數據點
+    const homeworkCurveData = generateNormalDistributionData(
+        homeworkStats.mean, 
+        homeworkStats.stdDev, 
+        points, 
+        maxHomeworkPercentage
+    );
+    
+    // 生成 x 軸標籤
+    const homeworkCurveLabels = generateDistributionLabels(
+        homeworkStats.mean, 
+        homeworkStats.stdDev, 
+        points
+    );
+    
+    // 創建圖表
+    new Chart(homeworkCtx, {
+        type: 'line',
+        data: {
+            labels: homeworkCurveLabels,
+            datasets: [
+                {
+                    label: 'Homework Time Distribution',
+                    data: homeworkCurveData,
                     backgroundColor: 'rgba(54, 162, 235, 0.2)',
                     borderColor: 'rgba(54, 162, 235, 1)',
                     borderWidth: 2,
                     pointRadius: 0,
                     fill: true,
                     tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    },
-                    title: {
-                        display: true,
-                        text: [
-                            'Mean: ' + homeworkStats.mean.toFixed(2) + ' hours',
-                            'Median: ' + homeworkStats.median.toFixed(2) + ' hours',
-                            'Mode: 1-2 hours',
-                            'Standard Deviation: ' + homeworkStats.stdDev.toFixed(2) + ' hours'
-                        ]
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14
+                        }
                     }
                 },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: {
-                            display: true,
-                            text: 'Probability Density'
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y + '%';
                         }
+                    }
+                },
+                title: {
+                    display: true,
+                    text: [
+                        'Mean: ' + homeworkStats.mean.toFixed(2) + ' hours',
+                        'Median: ' + homeworkStats.median.toFixed(2) + ' hours',
+                        'Mode: 1-2 hours',
+                        'Standard Deviation: ' + homeworkStats.stdDev.toFixed(2) + ' hours',
+                        'Skewness: ' + homeworkStats.skewness.toFixed(2) + ' (' + homeworkStats.distributionType + ')'
+                    ],
+                    font: {
+                        size: 12
                     },
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Hours'
-                        }
+                    padding: 10
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Percentage (%)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Hours'
                     }
                 }
             }
-        });
-    } catch (e) {
-        console.error('繪製作業時間圖表時出錯：', e);
-    }
+        }
+    });
     
-    // 社交媒體使用時間數據
+    // Social Media Time Statistical Analysis
     const socialMediaData = [
         { category: 'Less than 1 hour', value: 0.5, percentage: 21.7 },
         { category: '1-2 hours', value: 1.5, percentage: 34.8 },
@@ -178,71 +201,100 @@ document.addEventListener('DOMContentLoaded', function() {
         { category: 'Other', value: 5, percentage: 13.0 }
     ];
     
-    // 計算社交媒體使用時間統計數據
+    // Calculate statistics for social media time
     const socialMediaStats = calculateStatistics(socialMediaData);
-    console.log('社交媒體時間統計數據:', socialMediaStats);
     
-    // 生成社交媒體使用時間正態曲線
-    const socialMediaCurve = generateNormalCurve(socialMediaStats.mean, socialMediaStats.stdDev, 50);
+    // Social Media Time Chart
+    const socialMediaCtx = document.getElementById('socialMediaChart').getContext('2d');
     
-    // 繪製社交媒體使用時間圖
-    try {
-        console.log('繪製社交媒體時間圖表');
-        const socialMediaCtx = document.getElementById('socialMediaChart').getContext('2d');
-        new Chart(socialMediaCtx, {
-            type: 'line',
-            data: {
-                labels: socialMediaCurve.labels,
-                datasets: [{
-                    label: 'Normal Distribution',
-                    data: socialMediaCurve.data,
+    const maxSocialMediaPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
+    
+    // 生成正態分布的數據點
+    const socialMediaCurveData = generateNormalDistributionData(
+        socialMediaStats.mean, 
+        socialMediaStats.stdDev, 
+        points, 
+        maxSocialMediaPercentage
+    );
+    
+    // 生成 x 軸標籤
+    const socialMediaCurveLabels = generateDistributionLabels(
+        socialMediaStats.mean, 
+        socialMediaStats.stdDev, 
+        points
+    );
+    
+    // 創建圖表
+    new Chart(socialMediaCtx, {
+        type: 'line',
+        data: {
+            labels: socialMediaCurveLabels,
+            datasets: [
+                {
+                    label: 'Social Media Time Distribution',
+                    data: socialMediaCurveData,
                     backgroundColor: 'rgba(54, 162, 235, 0.2)',
                     borderColor: 'rgba(54, 162, 235, 1)',
                     borderWidth: 2,
                     pointRadius: 0,
                     fill: true,
                     tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    },
-                    title: {
-                        display: true,
-                        text: [
-                            'Mean: ' + socialMediaStats.mean.toFixed(2) + ' hours',
-                            'Median: ' + socialMediaStats.median.toFixed(2) + ' hours',
-                            'Mode: 1-2 hours',
-                            'Standard Deviation: ' + socialMediaStats.stdDev.toFixed(2) + ' hours'
-                        ]
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14
+                        }
                     }
                 },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: {
-                            display: true,
-                            text: 'Probability Density'
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y + '%';
                         }
+                    }
+                },
+                title: {
+                    display: true,
+                    text: [
+                        'Mean: ' + socialMediaStats.mean.toFixed(2) + ' hours',
+                        'Median: ' + socialMediaStats.median.toFixed(2) + ' hours',
+                        'Mode: 1-2 hours',
+                        'Standard Deviation: ' + socialMediaStats.stdDev.toFixed(2) + ' hours',
+                        'Skewness: ' + socialMediaStats.skewness.toFixed(2) + ' (' + socialMediaStats.distributionType + ')'
+                    ],
+                    font: {
+                        size: 12
                     },
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Hours'
-                        }
+                    padding: 10
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Percentage (%)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Hours'
                     }
                 }
             }
-        });
-    } catch (e) {
-        console.error('繪製社交媒體時間圖表時出錯：', e);
-    }
+        }
+    });
     
-    // 多工習慣數據
+    // Multitasking Categories
     const multitaskingData = [
         { category: 'Never', value: 0, percentage: 13.0 },
         { category: 'Rarely', value: 1, percentage: 34.8 },
@@ -250,71 +302,100 @@ document.addEventListener('DOMContentLoaded', function() {
         { category: 'Always', value: 3, percentage: 8.7 }
     ];
     
-    // 計算多工習慣統計數據
+    // Calculate statistics for multitasking
     const multitaskingStats = calculateStatistics(multitaskingData);
-    console.log('多工習慣統計數據:', multitaskingStats);
     
-    // 生成多工習慣正態曲線
-    const multitaskingCurve = generateNormalCurve(multitaskingStats.mean, multitaskingStats.stdDev, 50);
+    // Multitasking Habits Chart
+    const multitaskingCtx = document.getElementById('multitaskingChart').getContext('2d');
     
-    // 繪製多工習慣圖
-    try {
-        console.log('繪製多工習慣圖表');
-        const multitaskingCtx = document.getElementById('multitaskingChart').getContext('2d');
-        new Chart(multitaskingCtx, {
-            type: 'line',
-            data: {
-                labels: multitaskingCurve.labels,
-                datasets: [{
-                    label: 'Normal Distribution',
-                    data: multitaskingCurve.data,
+    const maxMultitaskingPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
+    
+    // 生成正態分布的數據點
+    const multitaskingCurveData = generateNormalDistributionData(
+        multitaskingStats.mean, 
+        multitaskingStats.stdDev, 
+        points, 
+        maxMultitaskingPercentage
+    );
+    
+    // 生成 x 軸標籤
+    const multitaskingCurveLabels = generateDistributionLabels(
+        multitaskingStats.mean, 
+        multitaskingStats.stdDev, 
+        points
+    );
+    
+    // 創建圖表
+    new Chart(multitaskingCtx, {
+        type: 'line',
+        data: {
+            labels: multitaskingCurveLabels,
+            datasets: [
+                {
+                    label: 'Social Media During Homework Distribution',
+                    data: multitaskingCurveData,
                     backgroundColor: 'rgba(54, 162, 235, 0.2)',
                     borderColor: 'rgba(54, 162, 235, 1)',
                     borderWidth: 2,
                     pointRadius: 0,
                     fill: true,
                     tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    },
-                    title: {
-                        display: true,
-                        text: [
-                            'Mean: ' + multitaskingStats.mean.toFixed(2) + ' (0=Never, 3=Always)',
-                            'Median: ' + multitaskingStats.median.toFixed(2),
-                            'Mode: Sometimes',
-                            'Standard Deviation: ' + multitaskingStats.stdDev.toFixed(2)
-                        ]
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14
+                        }
                     }
                 },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: {
-                            display: true,
-                            text: 'Probability Density'
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y + '%';
                         }
+                    }
+                },
+                title: {
+                    display: true,
+                    text: [
+                        'Mean: ' + multitaskingStats.mean.toFixed(2) + ' (0=Never, 3=Always)',
+                        'Median: ' + multitaskingStats.median.toFixed(2),
+                        'Mode: Sometimes',
+                        'Standard Deviation: ' + multitaskingStats.stdDev.toFixed(2),
+                        'Skewness: ' + multitaskingStats.skewness.toFixed(2) + ' (' + multitaskingStats.distributionType + ')'
+                    ],
+                    font: {
+                        size: 12
                     },
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Frequency (0=Never, 3=Always)'
-                        }
+                    padding: 10
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Percentage (%)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Frequency'
                     }
                 }
             }
-        });
-    } catch (e) {
-        console.error('繪製多工習慣圖表時出錯：', e);
-    }
+        }
+    });
     
-    // 拖延行為數據
+    // Procrastination Data
     const procrastinationData = [
         { category: '0-15 minutes', value: 7.5, percentage: 26.1 },
         { category: '16-30 minutes', value: 23, percentage: 39.1 },
@@ -322,69 +403,199 @@ document.addEventListener('DOMContentLoaded', function() {
         { category: '60+ minutes', value: 75, percentage: 13.0 }
     ];
     
-    // 計算拖延行為統計數據
+    // Calculate statistics for procrastination
     const procrastinationStats = calculateStatistics(procrastinationData);
-    console.log('拖延行為統計數據:', procrastinationStats);
     
-    // 生成拖延行為正態曲線
-    const procrastinationCurve = generateNormalCurve(procrastinationStats.mean, procrastinationStats.stdDev, 50);
+    // Procrastination Trend Chart
+    const procrastinationCtx = document.getElementById('procrastinationChart').getContext('2d');
     
-    // 繪製拖延行為圖
-    try {
-        console.log('繪製拖延行為圖表');
-        const procrastinationCtx = document.getElementById('procrastinationChart').getContext('2d');
-        new Chart(procrastinationCtx, {
-            type: 'line',
-            data: {
-                labels: procrastinationCurve.labels,
-                datasets: [{
-                    label: 'Normal Distribution',
-                    data: procrastinationCurve.data,
+    const maxProcrastinationPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
+    
+    // 生成正態分布的數據點
+    const procrastinationCurveData = generateNormalDistributionData(
+        procrastinationStats.mean, 
+        procrastinationStats.stdDev, 
+        points, 
+        maxProcrastinationPercentage
+    );
+    
+    // 生成 x 軸標籤
+    const procrastinationCurveLabels = generateDistributionLabels(
+        procrastinationStats.mean, 
+        procrastinationStats.stdDev, 
+        points
+    );
+    
+    // 創建圖表
+    new Chart(procrastinationCtx, {
+        type: 'line',
+        data: {
+            labels: procrastinationCurveLabels,
+            datasets: [
+                {
+                    label: 'Social Media Before Homework Distribution',
+                    data: procrastinationCurveData,
                     backgroundColor: 'rgba(54, 162, 235, 0.2)',
                     borderColor: 'rgba(54, 162, 235, 1)',
                     borderWidth: 2,
                     pointRadius: 0,
                     fill: true,
                     tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top'
-                    },
-                    title: {
-                        display: true,
-                        text: [
-                            'Mean: ' + procrastinationStats.mean.toFixed(2) + ' minutes',
-                            'Median: ' + procrastinationStats.median.toFixed(2) + ' minutes',
-                            'Mode: 16-30 minutes',
-                            'Standard Deviation: ' + procrastinationStats.stdDev.toFixed(2) + ' minutes'
-                        ]
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14
+                        }
                     }
                 },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        title: {
-                            display: true,
-                            text: 'Probability Density'
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y + '%';
                         }
+                    }
+                },
+                title: {
+                    display: true,
+                    text: [
+                        'Mean: ' + procrastinationStats.mean.toFixed(2) + ' minutes',
+                        'Median: ' + procrastinationStats.median.toFixed(2) + ' minutes',
+                        'Mode: 16-30 minutes',
+                        'Standard Deviation: ' + procrastinationStats.stdDev.toFixed(2) + ' minutes',
+                        'Skewness: ' + procrastinationStats.skewness.toFixed(2) + ' (' + procrastinationStats.distributionType + ')'
+                    ],
+                    font: {
+                        size: 12
                     },
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Minutes'
-                        }
+                    padding: 10
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Percentage (%)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Minutes'
                     }
                 }
             }
+        }
+    });
+
+    // 視窗滾動監聽器（滾動時顯示動畫）
+    const animateOnScroll = function() {
+        const elements = document.querySelectorAll('.card, .chart-wrapper');
+        
+        elements.forEach(element => {
+            const elementPosition = element.getBoundingClientRect().top;
+            const windowHeight = window.innerHeight;
+            
+            if (elementPosition < windowHeight - 100) {
+                element.style.opacity = '1';
+                element.style.transform = 'translateY(0)';
+            }
         });
-    } catch (e) {
-        console.error('繪製拖延行為圖表時出錯：', e);
+    };
+    
+    // 初始設置隱藏元素
+    document.querySelectorAll('.card, .chart-wrapper').forEach(element => {
+        element.style.opacity = '0';
+        element.style.transform = 'translateY(20px)';
+        element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    });
+    
+    // 監聽滾動事件
+    window.addEventListener('scroll', animateOnScroll);
+    
+    // 初始調用滾動動畫
+    animateOnScroll();
+});
+
+// Function to calculate mean, median, standard deviation, and skewness
+function calculateStatistics(data) {
+    // Calculate weighted values for mean and standard deviation
+    let totalWeightedValue = 0;
+    let totalPercentage = 0;
+    
+    // Calculate mean
+    data.forEach(item => {
+        totalWeightedValue += item.value * item.percentage;
+        totalPercentage += item.percentage;
+    });
+    
+    const mean = totalWeightedValue / totalPercentage;
+    
+    // Calculate standard deviation
+    let sumSquaredDiffs = 0;
+    
+    data.forEach(item => {
+        const diff = item.value - mean;
+        sumSquaredDiffs += (diff * diff) * item.percentage;
+    });
+    
+    const variance = sumSquaredDiffs / totalPercentage;
+    const stdDev = Math.sqrt(variance);
+    
+    // Calculate skewness
+    let sumCubedDiffs = 0;
+    
+    data.forEach(item => {
+        const diff = item.value - mean;
+        sumCubedDiffs += (diff * diff * diff) * item.percentage;
+    });
+    
+    const skewness = sumCubedDiffs / (totalPercentage * Math.pow(stdDev, 3));
+    
+    // Calculate median (using cumulative percentages)
+    let cumulativePercentage = 0;
+    let median = 0;
+    
+    // Sort data by value
+    const sortedData = [...data].sort((a, b) => a.value - b.value);
+    
+    // Find the value where the cumulative percentage crosses 50%
+    for (let i = 0; i < sortedData.length; i++) {
+        cumulativePercentage += sortedData[i].percentage;
+        if (cumulativePercentage >= 50) {
+            // Linear interpolation for more accurate median
+            if (i > 0) {
+                const prevCumulative = cumulativePercentage - sortedData[i].percentage;
+                const proportion = (50 - prevCumulative) / (cumulativePercentage - prevCumulative);
+                median = sortedData[i-1].value + proportion * (sortedData[i].value - sortedData[i-1].value);
+            } else {
+                median = sortedData[i].value;
+            }
+            break;
+        }
     }
     
-    console.log('所有圖表繪製完成！');
-});
+    // Determine distribution type based on skewness
+    let distributionType = 'Normal';
+    if (skewness > 0.5) {
+        distributionType = 'Right-skewed';
+    } else if (skewness < -0.5) {
+        distributionType = 'Left-skewed';
+    }
+    
+    return {
+        mean: mean,
+        median: median,
+        stdDev: stdDev,
+        skewness: skewness,
+        distributionType: distributionType
+    };
+}
