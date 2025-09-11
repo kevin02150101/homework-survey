@@ -166,6 +166,30 @@ body {
     margin-top: 40px;
 }
 
+/* References Styles */
+.citation-note {
+    background-color: #f8f9fa;
+    border-left: 4px solid var(--primary-color);
+    padding: 15px;
+    margin-top: 20px;
+    font-style: italic;
+}
+
+.card h4 {
+    color: var(--primary-color);
+    margin: 20px 0 10px 0;
+    font-size: 1.1em;
+}
+
+.card ul li {
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+
+.card ul li strong {
+    color: var(--dark-color);
+}
+
 /* Responsive Styles */
 @media screen and (max-width: 768px) {
     .header h1 {
