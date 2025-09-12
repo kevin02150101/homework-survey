@@ -19,6 +19,7 @@
                     <li><a href="#research-question">Research Question & Design</a></li>
                     <li><a href="#data-collection">Data Collection</a></li>
                     <li><a href="#data-analysis">Data Analysis</a></li>
+                    <li><a href="#normality-test">Normality Test</a></li>
                     <li><a href="#key-insights">Key Insights</a></li>
                     <li><a href="#conclusions">Conclusions</a></li>
                     <li><a href="#references">References</a></li>
@@ -173,7 +174,70 @@
         </div>
     </section>
 
-    <section id="key-insights" class="section bg-light">
+    <section id="normality-test" class="section bg-light">
+        <div class="container">
+            <h2><i class="fas fa-chart-line"></i> Normality Test Results</h2>
+            <div class="card">
+                <h3>Statistical Assessment of Data Distributions</h3>
+                <p>We performed comprehensive normality tests on all four datasets using skewness and kurtosis measures. Here's the assessment for each variable:</p>
+                
+                <div class="normality-results">
+                    <div class="normality-item">
+                        <h4><i class="fas fa-book"></i> Homework Time Distribution</h4>
+                        <div class="normality-metrics">
+                            <p><strong>Skewness:</strong> <span id="homework-skewness">Calculating...</span></p>
+                            <p><strong>Kurtosis:</strong> <span id="homework-kurtosis">Calculating...</span></p>
+                            <p><strong>Assessment:</strong> <span id="homework-normality">Calculating...</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="normality-item">
+                        <h4><i class="fas fa-mobile-alt"></i> Social Media Time Distribution</h4>
+                        <div class="normality-metrics">
+                            <p><strong>Skewness:</strong> <span id="social-skewness">Calculating...</span></p>
+                            <p><strong>Kurtosis:</strong> <span id="social-kurtosis">Calculating...</span></p>
+                            <p><strong>Assessment:</strong> <span id="social-normality">Calculating...</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="normality-item">
+                        <h4><i class="fas fa-laptop-house"></i> Multitasking Frequency Distribution</h4>
+                        <div class="normality-metrics">
+                            <p><strong>Skewness:</strong> <span id="multitask-skewness">Calculating...</span></p>
+                            <p><strong>Kurtosis:</strong> <span id="multitask-kurtosis">Calculating...</span></p>
+                            <p><strong>Assessment:</strong> <span id="multitask-normality">Calculating...</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="normality-item">
+                        <h4><i class="fas fa-hourglass-half"></i> Procrastination Time Distribution</h4>
+                        <div class="normality-metrics">
+                            <p><strong>Skewness:</strong> <span id="procrastination-skewness">Calculating...</span></p>
+                            <p><strong>Kurtosis:</strong> <span id="procrastination-kurtosis">Calculating...</span></p>
+                            <p><strong>Assessment:</strong> <span id="procrastination-normality">Calculating...</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="normality-summary">
+                    <h4>Summary of Findings</h4>
+                    <p><strong>Normality Criteria Used:</strong></p>
+                    <ul>
+                        <li><strong>Skewness:</strong> Values between -0.5 and +0.5 indicate normal distribution</li>
+                        <li><strong>Kurtosis:</strong> Values between -0.5 and +0.5 indicate normal tail behavior</li>
+                        <li><strong>Combined Assessment:</strong> Data is considered normally distributed if both skewness and kurtosis are within normal ranges</li>
+                    </ul>
+                    
+                    <p><strong>Key Observations:</strong></p>
+                    <ul>
+                        <li id="normality-observations">Loading statistical analysis...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="key-insights" class="section">
         <div class="container">
             <h2><i class="fas fa-lightbulb"></i> Key Insights</h2>
             <div class="cards-container">

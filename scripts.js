@@ -167,7 +167,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Median: ' + homeworkStats.median.toFixed(2) + ' hours',
                         'Mode: 1-2 hours',
                         'Standard Deviation: ' + homeworkStats.stdDev.toFixed(2) + ' hours',
-                        'Skewness: ' + homeworkStats.skewness.toFixed(2) + ' (' + homeworkStats.distributionType + ')'
+                        'Skewness: ' + homeworkStats.skewness.toFixed(2) + ' | Kurtosis: ' + homeworkStats.kurtosis.toFixed(2),
+                        'Distribution: ' + homeworkStats.normalityAssessment
                     ],
                     font: {
                         size: 12
@@ -268,7 +269,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Median: ' + socialMediaStats.median.toFixed(2) + ' hours',
                         'Mode: 1-2 hours',
                         'Standard Deviation: ' + socialMediaStats.stdDev.toFixed(2) + ' hours',
-                        'Skewness: ' + socialMediaStats.skewness.toFixed(2) + ' (' + socialMediaStats.distributionType + ')'
+                        'Skewness: ' + socialMediaStats.skewness.toFixed(2) + ' | Kurtosis: ' + socialMediaStats.kurtosis.toFixed(2),
+                        'Distribution: ' + socialMediaStats.normalityAssessment
                     ],
                     font: {
                         size: 12
@@ -369,7 +371,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Median: ' + multitaskingStats.median.toFixed(2),
                         'Mode: Sometimes',
                         'Standard Deviation: ' + multitaskingStats.stdDev.toFixed(2),
-                        'Skewness: ' + multitaskingStats.skewness.toFixed(2) + ' (' + multitaskingStats.distributionType + ')'
+                        'Skewness: ' + multitaskingStats.skewness.toFixed(2) + ' | Kurtosis: ' + multitaskingStats.kurtosis.toFixed(2),
+                        'Distribution: ' + multitaskingStats.normalityAssessment
                     ],
                     font: {
                         size: 12
@@ -470,7 +473,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Median: ' + procrastinationStats.median.toFixed(2) + ' minutes',
                         'Mode: 16-30 minutes',
                         'Standard Deviation: ' + procrastinationStats.stdDev.toFixed(2) + ' minutes',
-                        'Skewness: ' + procrastinationStats.skewness.toFixed(2) + ' (' + procrastinationStats.distributionType + ')'
+                        'Skewness: ' + procrastinationStats.skewness.toFixed(2) + ' | Kurtosis: ' + procrastinationStats.kurtosis.toFixed(2),
+                        'Distribution: ' + procrastinationStats.normalityAssessment
                     ],
                     font: {
                         size: 12
@@ -523,9 +527,109 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 初始調用滾動動畫
     animateOnScroll();
+    
+    // Update normality test results
+    updateNormalityResults();
 });
 
-// Function to calculate mean, median, standard deviation, and skewness
+// Function to update normality test results in HTML
+function updateNormalityResults() {
+    // Get all statistics
+    const homeworkData = [
+        { category: 'Less than 1 hour', value: 0.5, percentage: 17.4 },
+        { category: '1-2 hours', value: 1.5, percentage: 65.2 },
+        { category: '3-4 hours', value: 3.5, percentage: 13.0 },
+        { category: '4+ hours', value: 4.5, percentage: 4.4 }
+    ];
+    
+    const socialMediaData = [
+        { category: 'Less than 1 hour', value: 0.5, percentage: 21.7 },
+        { category: '1-2 hours', value: 1.5, percentage: 34.8 },
+        { category: '3-4 hours', value: 3.5, percentage: 30.4 },
+        { category: 'Other', value: 5, percentage: 13.0 }
+    ];
+    
+    const multitaskingData = [
+        { category: 'Never', value: 0, percentage: 13.0 },
+        { category: 'Rarely', value: 1, percentage: 34.8 },
+        { category: 'Sometimes', value: 2, percentage: 43.5 },
+        { category: 'Always', value: 3, percentage: 8.7 }
+    ];
+    
+    const procrastinationData = [
+        { category: '0-15 minutes', value: 7.5, percentage: 26.1 },
+        { category: '16-30 minutes', value: 23, percentage: 39.1 },
+        { category: '31-60 minutes', value: 45, percentage: 21.7 },
+        { category: '60+ minutes', value: 75, percentage: 13.0 }
+    ];
+    
+    // Calculate statistics for each dataset
+    const homeworkStats = calculateStatistics(homeworkData);
+    const socialMediaStats = calculateStatistics(socialMediaData);
+    const multitaskingStats = calculateStatistics(multitaskingData);
+    const procrastinationStats = calculateStatistics(procrastinationData);
+    
+    // Update HTML elements with results
+    document.getElementById('homework-skewness').textContent = homeworkStats.skewness.toFixed(3);
+    document.getElementById('homework-kurtosis').textContent = homeworkStats.kurtosis.toFixed(3);
+    document.getElementById('homework-normality').textContent = homeworkStats.normalityAssessment;
+    
+    document.getElementById('social-skewness').textContent = socialMediaStats.skewness.toFixed(3);
+    document.getElementById('social-kurtosis').textContent = socialMediaStats.kurtosis.toFixed(3);
+    document.getElementById('social-normality').textContent = socialMediaStats.normalityAssessment;
+    
+    document.getElementById('multitask-skewness').textContent = multitaskingStats.skewness.toFixed(3);
+    document.getElementById('multitask-kurtosis').textContent = multitaskingStats.kurtosis.toFixed(3);
+    document.getElementById('multitask-normality').textContent = multitaskingStats.normalityAssessment;
+    
+    document.getElementById('procrastination-skewness').textContent = procrastinationStats.skewness.toFixed(3);
+    document.getElementById('procrastination-kurtosis').textContent = procrastinationStats.kurtosis.toFixed(3);
+    document.getElementById('procrastination-normality').textContent = procrastinationStats.normalityAssessment;
+    
+    // Generate summary observations
+    const observations = generateNormalityObservations(homeworkStats, socialMediaStats, multitaskingStats, procrastinationStats);
+    document.getElementById('normality-observations').innerHTML = observations;
+}
+
+// Function to generate normality observations summary
+function generateNormalityObservations(homework, social, multitask, procrastination) {
+    const observations = [];
+    
+    // Count normal vs non-normal distributions
+    const datasets = [homework, social, multitask, procrastination];
+    const names = ['Homework time', 'Social media time', 'Multitasking frequency', 'Procrastination time'];
+    
+    let normalCount = 0;
+    let rightSkewedCount = 0;
+    let leftSkewedCount = 0;
+    
+    datasets.forEach((stats, index) => {
+        if (stats.normalityAssessment.includes('Normal distribution')) {
+            normalCount++;
+            observations.push(`${names[index]}: Normally distributed`);
+        } else if (stats.normalityAssessment.includes('Right-skewed')) {
+            rightSkewedCount++;
+            observations.push(`${names[index]}: Right-skewed (longer tail on right)`);
+        } else if (stats.normalityAssessment.includes('Left-skewed')) {
+            leftSkewedCount++;
+            observations.push(`${names[index]}: Left-skewed (longer tail on left)`);
+        }
+    });
+    
+    // Add summary
+    const total = datasets.length;
+    observations.push(`<strong>Overall:</strong> ${normalCount}/${total} datasets are normally distributed`);
+    
+    if (rightSkewedCount > 0) {
+        observations.push(`${rightSkewedCount} dataset(s) show right-skewed patterns (indicating most values are concentrated on lower end)`);
+    }
+    
+    if (leftSkewedCount > 0) {
+        observations.push(`${leftSkewedCount} dataset(s) show left-skewed patterns (indicating most values are concentrated on higher end)`);
+    }
+    
+    return observations.map(obs => `<li>${obs}</li>`).join('');
+}
 function calculateStatistics(data) {
     // Calculate weighted values for mean and standard deviation
     let totalWeightedValue = 0;
@@ -583,12 +687,37 @@ function calculateStatistics(data) {
         }
     }
     
-    // Determine distribution type based on skewness
+    // Calculate kurtosis for additional normality assessment
+    let sumFourthDiffs = 0;
+    
+    data.forEach(item => {
+        const diff = item.value - mean;
+        sumFourthDiffs += (diff * diff * diff * diff) * item.percentage;
+    });
+    
+    const kurtosis = sumFourthDiffs / (totalPercentage * Math.pow(stdDev, 4)) - 3; // Excess kurtosis
+    
+    // Determine distribution type based on skewness and kurtosis
     let distributionType = 'Normal';
-    if (skewness > 0.5) {
-        distributionType = 'Right-skewed';
-    } else if (skewness < -0.5) {
-        distributionType = 'Left-skewed';
+    let normalityAssessment = 'Normal distribution';
+    
+    if (Math.abs(skewness) > 0.5) {
+        if (skewness > 0.5) {
+            distributionType = 'Right-skewed';
+            normalityAssessment = 'Right-skewed (not normal)';
+        } else {
+            distributionType = 'Left-skewed';
+            normalityAssessment = 'Left-skewed (not normal)';
+        }
+    }
+    
+    // Check kurtosis for additional assessment
+    if (Math.abs(kurtosis) > 0.5) {
+        if (kurtosis > 0.5) {
+            normalityAssessment += ' with heavy tails';
+        } else {
+            normalityAssessment += ' with light tails';
+        }
     }
     
     return {
@@ -596,6 +725,8 @@ function calculateStatistics(data) {
         median: median,
         stdDev: stdDev,
         skewness: skewness,
-        distributionType: distributionType
+        kurtosis: kurtosis,
+        distributionType: distributionType,
+        normalityAssessment: normalityAssessment
     };
 }
