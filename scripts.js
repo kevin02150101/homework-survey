@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // 平滑捲動
+    // Smooth scrolling
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
             e.preventDefault();
@@ -16,27 +16,27 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // 正態分布曲線生成函數
+    // Normal distribution curve generation function
     function generateNormalDistributionData(mean, stdDev, points, maxPercentage) {
         const data = [];
         const step = (6 * stdDev) / (points - 1);
         
         for (let i = 0; i < points; i++) {
             const x = mean - 3 * stdDev + i * step;
-            // 計算正態分布的概率密度
+            // Calculate normal distribution probability density
             const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
                       Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
             data.push(y);
         }
         
-        // 找出最大值並進行縮放
+        // Find maximum value and scale
         const maxY = Math.max(...data);
         const scaledData = data.map(y => (y / maxY) * maxPercentage);
         
         return scaledData;
     }
     
-    // 生成正態分布曲線的標籤（x軸值）
+    // Generate normal distribution curve labels (x-axis values)
     function generateDistributionLabels(mean, stdDev, points) {
         const labels = [];
         const step = (6 * stdDev) / (points - 1);
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return labels;
     }
 
-    // 設置通用圖表樣式
+    // Set up universal chart styles
     const chartOptions = {
         responsive: true,
         maintainAspectRatio: false,
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
     
-    // 顏色設定
+    // Color settings
     const backgroundColor = 'rgba(54, 162, 235, 0.7)';
     const borderColor = 'rgba(54, 162, 235, 1)';
     
@@ -105,10 +105,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Homework Time Chart
     const homeworkCtx = document.getElementById('homeworkChart').getContext('2d');
     
-    const points = 50; // 曲線的平滑度
-    const maxHomeworkPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
+    const points = 50; // Curve smoothness
+    const maxHomeworkPercentage = 70; // Set a better maximum value for scaling the curve
     
-    // 生成正態分布的數據點
+    // Generate normal distribution data points
     const homeworkCurveData = generateNormalDistributionData(
         homeworkStats.mean, 
         homeworkStats.stdDev, 
@@ -116,14 +116,14 @@ document.addEventListener('DOMContentLoaded', function() {
         maxHomeworkPercentage
     );
     
-    // 生成 x 軸標籤
+    // Generate x-axis labels
     const homeworkCurveLabels = generateDistributionLabels(
         homeworkStats.mean, 
         homeworkStats.stdDev, 
         points
     );
     
-    // 創建圖表
+    // Create chart
     new Chart(homeworkCtx, {
         type: 'line',
         data: {
@@ -167,8 +167,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Median: ' + homeworkStats.median.toFixed(2) + ' hours',
                         'Mode: 1-2 hours',
                         'Standard Deviation: ' + homeworkStats.stdDev.toFixed(2) + ' hours',
-                        'Skewness: ' + homeworkStats.skewness.toFixed(2) + ' | Kurtosis: ' + homeworkStats.kurtosis.toFixed(2),
-                        'Distribution: ' + homeworkStats.normalityAssessment
+                        'Skewness: ' + homeworkStats.skewness.toFixed(2) + ' (' + homeworkStats.distributionType + ')'
                     ],
                     font: {
                         size: 12
@@ -208,9 +207,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Social Media Time Chart
     const socialMediaCtx = document.getElementById('socialMediaChart').getContext('2d');
     
-    const maxSocialMediaPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
+    const maxSocialMediaPercentage = 70; // Set a better maximum value for scaling the curve
     
-    // 生成正態分布的數據點
+    // Generate normal distribution data points
     const socialMediaCurveData = generateNormalDistributionData(
         socialMediaStats.mean, 
         socialMediaStats.stdDev, 
@@ -218,14 +217,14 @@ document.addEventListener('DOMContentLoaded', function() {
         maxSocialMediaPercentage
     );
     
-    // 生成 x 軸標籤
+    // Generate x-axis labels
     const socialMediaCurveLabels = generateDistributionLabels(
         socialMediaStats.mean, 
         socialMediaStats.stdDev, 
         points
     );
     
-    // 創建圖表
+    // Create chart
     new Chart(socialMediaCtx, {
         type: 'line',
         data: {
@@ -269,8 +268,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Median: ' + socialMediaStats.median.toFixed(2) + ' hours',
                         'Mode: 1-2 hours',
                         'Standard Deviation: ' + socialMediaStats.stdDev.toFixed(2) + ' hours',
-                        'Skewness: ' + socialMediaStats.skewness.toFixed(2) + ' | Kurtosis: ' + socialMediaStats.kurtosis.toFixed(2),
-                        'Distribution: ' + socialMediaStats.normalityAssessment
+                        'Skewness: ' + socialMediaStats.skewness.toFixed(2) + ' (' + socialMediaStats.distributionType + ')'
                     ],
                     font: {
                         size: 12
@@ -310,9 +308,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Multitasking Habits Chart
     const multitaskingCtx = document.getElementById('multitaskingChart').getContext('2d');
     
-    const maxMultitaskingPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
+    const maxMultitaskingPercentage = 70; // Set a better maximum value for scaling the curve
     
-    // 生成正態分布的數據點
+    // Generate normal distribution data points
     const multitaskingCurveData = generateNormalDistributionData(
         multitaskingStats.mean, 
         multitaskingStats.stdDev, 
@@ -320,14 +318,14 @@ document.addEventListener('DOMContentLoaded', function() {
         maxMultitaskingPercentage
     );
     
-    // 生成 x 軸標籤
+    // Generate x-axis labels
     const multitaskingCurveLabels = generateDistributionLabels(
         multitaskingStats.mean, 
         multitaskingStats.stdDev, 
         points
     );
     
-    // 創建圖表
+    // Create chart
     new Chart(multitaskingCtx, {
         type: 'line',
         data: {
@@ -371,8 +369,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Median: ' + multitaskingStats.median.toFixed(2),
                         'Mode: Sometimes',
                         'Standard Deviation: ' + multitaskingStats.stdDev.toFixed(2),
-                        'Skewness: ' + multitaskingStats.skewness.toFixed(2) + ' | Kurtosis: ' + multitaskingStats.kurtosis.toFixed(2),
-                        'Distribution: ' + multitaskingStats.normalityAssessment
+                        'Skewness: ' + multitaskingStats.skewness.toFixed(2) + ' (' + multitaskingStats.distributionType + ')'
                     ],
                     font: {
                         size: 12
@@ -412,9 +409,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Procrastination Trend Chart
     const procrastinationCtx = document.getElementById('procrastinationChart').getContext('2d');
     
-    const maxProcrastinationPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
+    const maxProcrastinationPercentage = 70; // Set a better maximum value for scaling the curve
     
-    // 生成正態分布的數據點
+    // Generate normal distribution data points
     const procrastinationCurveData = generateNormalDistributionData(
         procrastinationStats.mean, 
         procrastinationStats.stdDev, 
@@ -422,14 +419,14 @@ document.addEventListener('DOMContentLoaded', function() {
         maxProcrastinationPercentage
     );
     
-    // 生成 x 軸標籤
+    // Generate x-axis labels
     const procrastinationCurveLabels = generateDistributionLabels(
         procrastinationStats.mean, 
         procrastinationStats.stdDev, 
         points
     );
     
-    // 創建圖表
+    // Create chart
     new Chart(procrastinationCtx, {
         type: 'line',
         data: {
@@ -473,8 +470,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Median: ' + procrastinationStats.median.toFixed(2) + ' minutes',
                         'Mode: 16-30 minutes',
                         'Standard Deviation: ' + procrastinationStats.stdDev.toFixed(2) + ' minutes',
-                        'Skewness: ' + procrastinationStats.skewness.toFixed(2) + ' | Kurtosis: ' + procrastinationStats.kurtosis.toFixed(2),
-                        'Distribution: ' + procrastinationStats.normalityAssessment
+                        'Skewness: ' + procrastinationStats.skewness.toFixed(2) + ' (' + procrastinationStats.distributionType + ')'
                     ],
                     font: {
                         size: 12
@@ -500,7 +496,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // 視窗滾動監聽器（滾動時顯示動畫）
+    // Window scroll listener (show animation on scroll)
     const animateOnScroll = function() {
         const elements = document.querySelectorAll('.card, .chart-wrapper');
         
@@ -515,123 +511,21 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     };
     
-    // 初始設置隱藏元素
+    // Initial setup to hide elements
     document.querySelectorAll('.card, .chart-wrapper').forEach(element => {
         element.style.opacity = '0';
         element.style.transform = 'translateY(20px)';
         element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
     });
     
-    // 監聽滾動事件
+    // Listen for scroll events
     window.addEventListener('scroll', animateOnScroll);
     
-    // 初始調用滾動動畫
+    // Initial call to scroll animation
     animateOnScroll();
-    
-    // Update normality test results
-    updateNormalityResults();
 });
 
-// Function to update normality test results in HTML
-function updateNormalityResults() {
-    // Get all statistics
-    const homeworkData = [
-        { category: 'Less than 1 hour', value: 0.5, percentage: 17.4 },
-        { category: '1-2 hours', value: 1.5, percentage: 65.2 },
-        { category: '3-4 hours', value: 3.5, percentage: 13.0 },
-        { category: '4+ hours', value: 4.5, percentage: 4.4 }
-    ];
-    
-    const socialMediaData = [
-        { category: 'Less than 1 hour', value: 0.5, percentage: 21.7 },
-        { category: '1-2 hours', value: 1.5, percentage: 34.8 },
-        { category: '3-4 hours', value: 3.5, percentage: 30.4 },
-        { category: 'Other', value: 5, percentage: 13.0 }
-    ];
-    
-    const multitaskingData = [
-        { category: 'Never', value: 0, percentage: 13.0 },
-        { category: 'Rarely', value: 1, percentage: 34.8 },
-        { category: 'Sometimes', value: 2, percentage: 43.5 },
-        { category: 'Always', value: 3, percentage: 8.7 }
-    ];
-    
-    const procrastinationData = [
-        { category: '0-15 minutes', value: 7.5, percentage: 26.1 },
-        { category: '16-30 minutes', value: 23, percentage: 39.1 },
-        { category: '31-60 minutes', value: 45, percentage: 21.7 },
-        { category: '60+ minutes', value: 75, percentage: 13.0 }
-    ];
-    
-    // Calculate statistics for each dataset
-    const homeworkStats = calculateStatistics(homeworkData);
-    const socialMediaStats = calculateStatistics(socialMediaData);
-    const multitaskingStats = calculateStatistics(multitaskingData);
-    const procrastinationStats = calculateStatistics(procrastinationData);
-    
-    // Update HTML elements with results
-    document.getElementById('homework-skewness').textContent = homeworkStats.skewness.toFixed(3);
-    document.getElementById('homework-kurtosis').textContent = homeworkStats.kurtosis.toFixed(3);
-    document.getElementById('homework-normality').textContent = homeworkStats.normalityAssessment;
-    
-    document.getElementById('social-skewness').textContent = socialMediaStats.skewness.toFixed(3);
-    document.getElementById('social-kurtosis').textContent = socialMediaStats.kurtosis.toFixed(3);
-    document.getElementById('social-normality').textContent = socialMediaStats.normalityAssessment;
-    
-    document.getElementById('multitask-skewness').textContent = multitaskingStats.skewness.toFixed(3);
-    document.getElementById('multitask-kurtosis').textContent = multitaskingStats.kurtosis.toFixed(3);
-    document.getElementById('multitask-normality').textContent = multitaskingStats.normalityAssessment;
-    
-    document.getElementById('procrastination-skewness').textContent = procrastinationStats.skewness.toFixed(3);
-    document.getElementById('procrastination-kurtosis').textContent = procrastinationStats.kurtosis.toFixed(3);
-    document.getElementById('procrastination-normality').textContent = procrastinationStats.normalityAssessment;
-    
-    // Generate summary observations
-    const observations = generateNormalityObservations(homeworkStats, socialMediaStats, multitaskingStats, procrastinationStats);
-    document.getElementById('normality-observations').innerHTML = observations;
-}
-
-// Function to generate normality observations summary
-function generateNormalityObservations(homework, social, multitask, procrastination) {
-    const observations = [];
-    
-    // Count normal vs non-normal distributions
-    const datasets = [homework, social, multitask, procrastination];
-    const names = ['作業時間', '社群媒體時間', '多工頻率', '拖延時間'];
-    
-    let normalCount = 0;
-    let rightSkewedCount = 0;
-    let leftSkewedCount = 0;
-    
-    datasets.forEach((stats, index) => {
-        if (stats.isNormal) {
-            normalCount++;
-            observations.push(`${names[index]}: 正態分布`);
-        } else if (stats.normalityAssessment.includes('右偏')) {
-            rightSkewedCount++;
-            observations.push(`${names[index]}: 右偏分布（長尾在右側）`);
-        } else if (stats.normalityAssessment.includes('左偏')) {
-            leftSkewedCount++;
-            observations.push(`${names[index]}: 左偏分布（長尾在左側）`);
-        } else {
-            observations.push(`${names[index]}: ${stats.normalityAssessment}`);
-        }
-    });
-    
-    // Add summary
-    const total = datasets.length;
-    observations.push(`<strong>整體評估:</strong> ${total}個數據集中有${normalCount}個呈現正態分布`);
-    
-    if (rightSkewedCount > 0) {
-        observations.push(`${rightSkewedCount}個數據集顯示右偏模式（表示大多數值集中在較低端）`);
-    }
-    
-    if (leftSkewedCount > 0) {
-        observations.push(`${leftSkewedCount}個數據集顯示左偏模式（表示大多數值集中在較高端）`);
-    }
-    
-    return observations.map(obs => `<li>${obs}</li>`).join('');
-}
+// Function to calculate mean, median, standard deviation, and skewness
 function calculateStatistics(data) {
     // Calculate weighted values for mean and standard deviation
     let totalWeightedValue = 0;
@@ -689,68 +583,21 @@ function calculateStatistics(data) {
         }
     }
     
-    // Calculate kurtosis for additional normality assessment
-    let sumFourthDiffs = 0;
-    
-    data.forEach(item => {
-        const diff = item.value - mean;
-        sumFourthDiffs += (diff * diff * diff * diff) * item.percentage;
-    });
-    
-    const kurtosis = sumFourthDiffs / (totalPercentage * Math.pow(stdDev, 4)) - 3; // Excess kurtosis
-    
-    // Determine distribution type based on skewness and kurtosis
-    let distributionType = 'Normal';
-    let normalityAssessment = '正態分布';
-    let isNormal = true;
-
-    // Check skewness first
-    if (Math.abs(skewness) > 0.5) {
-        isNormal = false;
-        if (skewness > 0.5) {
-            distributionType = 'Right-skewed';
-            normalityAssessment = '右偏分布（非正態）';
-        } else {
-            distributionType = 'Left-skewed';
-            normalityAssessment = '左偏分布（非正態）';
-        }
+    // Determine distribution type based on skewness with improved thresholds
+    let distributionType = 'Normal Distribution';
+    if (skewness > 1.0) {
+        distributionType = 'Right-skewed Distribution';
+    } else if (skewness < -1.0) {
+        distributionType = 'Left-skewed Distribution';
+    } else if (Math.abs(skewness) > 0.5) {
+        distributionType = skewness > 0 ? 'Moderately Right-skewed' : 'Moderately Left-skewed';
     }
-
-    // Check kurtosis for additional assessment
-    if (Math.abs(kurtosis) > 0.5) {
-        if (isNormal) {
-            isNormal = false;
-            if (kurtosis > 0.5) {
-                normalityAssessment = '尖峰分布（非正態）';
-                distributionType = 'Heavy-tailed';
-            } else {
-                normalityAssessment = '平峰分布（非正態）';
-                distributionType = 'Light-tailed';
-            }
-        } else {
-            // Add kurtosis information to existing non-normal assessment
-            if (kurtosis > 0.5) {
-                normalityAssessment += '，且尾部較重';
-            } else if (kurtosis < -0.5) {
-                normalityAssessment += '，且尾部較輕';
-            }
-        }
-    }
-
-    // If both skewness and kurtosis are within normal ranges, confirm normality
-    if (Math.abs(skewness) <= 0.5 && Math.abs(kurtosis) <= 0.5) {
-        normalityAssessment = '正態分布';
-        distributionType = 'Normal';
-    }
-
+    
     return {
         mean: mean,
         median: median,
         stdDev: stdDev,
         skewness: skewness,
-        kurtosis: kurtosis,
-        distributionType: distributionType,
-        normalityAssessment: normalityAssessment,
-        isNormal: isNormal
+        distributionType: distributionType
     };
 }
