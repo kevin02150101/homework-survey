@@ -1,11 +1,11 @@
-# macOS 系統文件
+# macOS system files
 .DS_Store
 .AppleDouble
 .LSOverride
 
-# 備份文件
+# Backup files
 *.bak
 *.old
 
-# 清除緩存的 JS
+# Cache clearing JS
 clear_cache.js

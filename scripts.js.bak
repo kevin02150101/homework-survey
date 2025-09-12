@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // 平滑捲動
+    // Smooth scrolling
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
             e.preventDefault();
@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // 設置通用圖表樣式
+    // Set up universal chart styles
     const chartOptions = {
         responsive: true,
         maintainAspectRatio: false,
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
     
-    // 顏色設定
+    // Color settings
     const backgroundColor = 'rgba(54, 162, 235, 0.7)';
     const borderColor = 'rgba(54, 162, 235, 1)';
     
@@ -362,7 +362,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // 視窗滾動監聽器（滾動時顯示動畫）
+    // Window scroll listener (show animation on scroll)
     const animateOnScroll = function() {
         const elements = document.querySelectorAll('.card, .chart-wrapper');
         
@@ -377,17 +377,17 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     };
     
-    // 初始設置隱藏元素
+    // Initial setup to hide elements
     document.querySelectorAll('.card, .chart-wrapper').forEach(element => {
         element.style.opacity = '0';
         element.style.transform = 'translateY(20px)';
         element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
     });
     
-    // 監聽滾動事件
+    // Listen for scroll events
     window.addEventListener('scroll', animateOnScroll);
     
-    // 初始調用滾動動畫
+    // Initial call to scroll animation
     animateOnScroll();
 });
 
