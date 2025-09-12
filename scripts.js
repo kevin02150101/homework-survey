@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // Smooth scrolling
+    // 平滑捲動
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
             e.preventDefault();
@@ -16,27 +16,27 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Normal distribution curve generation function
+    // 正態分布曲線生成函數
     function generateNormalDistributionData(mean, stdDev, points, maxPercentage) {
         const data = [];
         const step = (6 * stdDev) / (points - 1);
         
         for (let i = 0; i < points; i++) {
             const x = mean - 3 * stdDev + i * step;
-            // Calculate normal distribution probability density
+            // 計算正態分布的概率密度
             const y = (1 / (stdDev * Math.sqrt(2 * Math.PI))) * 
                       Math.exp(-0.5 * Math.pow((x - mean) / stdDev, 2));
             data.push(y);
         }
         
-        // Find maximum value and scale
+        // 找出最大值並進行縮放
         const maxY = Math.max(...data);
         const scaledData = data.map(y => (y / maxY) * maxPercentage);
         
         return scaledData;
     }
     
-    // Generate normal distribution curve labels (x-axis values)
+    // 生成正態分布曲線的標籤（x軸值）
     function generateDistributionLabels(mean, stdDev, points) {
         const labels = [];
         const step = (6 * stdDev) / (points - 1);
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return labels;
     }
 
-    // Set up universal chart styles
+    // 設置通用圖表樣式
     const chartOptions = {
         responsive: true,
         maintainAspectRatio: false,
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
     
-    // Color settings
+    // 顏色設定
     const backgroundColor = 'rgba(54, 162, 235, 0.7)';
     const borderColor = 'rgba(54, 162, 235, 1)';
     
@@ -105,10 +105,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Homework Time Chart
     const homeworkCtx = document.getElementById('homeworkChart').getContext('2d');
     
-    const points = 50; // Curve smoothness
-    const maxHomeworkPercentage = 70; // Set a better maximum value for scaling the curve
+    const points = 50; // 曲線的平滑度
+    const maxHomeworkPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
     
-    // Generate normal distribution data points
+    // 生成正態分布的數據點
     const homeworkCurveData = generateNormalDistributionData(
         homeworkStats.mean, 
         homeworkStats.stdDev, 
@@ -116,14 +116,14 @@ document.addEventListener('DOMContentLoaded', function() {
         maxHomeworkPercentage
     );
     
-    // Generate x-axis labels
+    // 生成 x 軸標籤
     const homeworkCurveLabels = generateDistributionLabels(
         homeworkStats.mean, 
         homeworkStats.stdDev, 
         points
     );
     
-    // Create chart
+    // 創建圖表
     new Chart(homeworkCtx, {
         type: 'line',
         data: {
@@ -166,8 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Mean: ' + homeworkStats.mean.toFixed(2) + ' hours',
                         'Median: ' + homeworkStats.median.toFixed(2) + ' hours',
                         'Mode: 1-2 hours',
-                        'Standard Deviation: ' + homeworkStats.stdDev.toFixed(2) + ' hours',
-                        'Skewness: ' + homeworkStats.skewness.toFixed(2) + ' (' + homeworkStats.distributionType + ')'
+                        'Standard Deviation: ' + homeworkStats.stdDev.toFixed(2) + ' hours'
                     ],
                     font: {
                         size: 12
@@ -207,9 +206,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Social Media Time Chart
     const socialMediaCtx = document.getElementById('socialMediaChart').getContext('2d');
     
-    const maxSocialMediaPercentage = 70; // Set a better maximum value for scaling the curve
+    const maxSocialMediaPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
     
-    // Generate normal distribution data points
+    // 生成正態分布的數據點
     const socialMediaCurveData = generateNormalDistributionData(
         socialMediaStats.mean, 
         socialMediaStats.stdDev, 
@@ -217,14 +216,14 @@ document.addEventListener('DOMContentLoaded', function() {
         maxSocialMediaPercentage
     );
     
-    // Generate x-axis labels
+    // 生成 x 軸標籤
     const socialMediaCurveLabels = generateDistributionLabels(
         socialMediaStats.mean, 
         socialMediaStats.stdDev, 
         points
     );
     
-    // Create chart
+    // 創建圖表
     new Chart(socialMediaCtx, {
         type: 'line',
         data: {
@@ -267,8 +266,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Mean: ' + socialMediaStats.mean.toFixed(2) + ' hours',
                         'Median: ' + socialMediaStats.median.toFixed(2) + ' hours',
                         'Mode: 1-2 hours',
-                        'Standard Deviation: ' + socialMediaStats.stdDev.toFixed(2) + ' hours',
-                        'Skewness: ' + socialMediaStats.skewness.toFixed(2) + ' (' + socialMediaStats.distributionType + ')'
+                        'Standard Deviation: ' + socialMediaStats.stdDev.toFixed(2) + ' hours'
                     ],
                     font: {
                         size: 12
@@ -308,9 +306,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Multitasking Habits Chart
     const multitaskingCtx = document.getElementById('multitaskingChart').getContext('2d');
     
-    const maxMultitaskingPercentage = 70; // Set a better maximum value for scaling the curve
+    const maxMultitaskingPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
     
-    // Generate normal distribution data points
+    // 生成正態分布的數據點
     const multitaskingCurveData = generateNormalDistributionData(
         multitaskingStats.mean, 
         multitaskingStats.stdDev, 
@@ -318,14 +316,14 @@ document.addEventListener('DOMContentLoaded', function() {
         maxMultitaskingPercentage
     );
     
-    // Generate x-axis labels
+    // 生成 x 軸標籤
     const multitaskingCurveLabels = generateDistributionLabels(
         multitaskingStats.mean, 
         multitaskingStats.stdDev, 
         points
     );
     
-    // Create chart
+    // 創建圖表
     new Chart(multitaskingCtx, {
         type: 'line',
         data: {
@@ -368,8 +366,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Mean: ' + multitaskingStats.mean.toFixed(2) + ' (0=Never, 3=Always)',
                         'Median: ' + multitaskingStats.median.toFixed(2),
                         'Mode: Sometimes',
-                        'Standard Deviation: ' + multitaskingStats.stdDev.toFixed(2),
-                        'Skewness: ' + multitaskingStats.skewness.toFixed(2) + ' (' + multitaskingStats.distributionType + ')'
+                        'Standard Deviation: ' + multitaskingStats.stdDev.toFixed(2)
                     ],
                     font: {
                         size: 12
@@ -409,9 +406,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Procrastination Trend Chart
     const procrastinationCtx = document.getElementById('procrastinationChart').getContext('2d');
     
-    const maxProcrastinationPercentage = 70; // Set a better maximum value for scaling the curve
+    const maxProcrastinationPercentage = 70; // 設置一個更好的最大值，用於縮放曲線
     
-    // Generate normal distribution data points
+    // 生成正態分布的數據點
     const procrastinationCurveData = generateNormalDistributionData(
         procrastinationStats.mean, 
         procrastinationStats.stdDev, 
@@ -419,14 +416,14 @@ document.addEventListener('DOMContentLoaded', function() {
         maxProcrastinationPercentage
     );
     
-    // Generate x-axis labels
+    // 生成 x 軸標籤
     const procrastinationCurveLabels = generateDistributionLabels(
         procrastinationStats.mean, 
         procrastinationStats.stdDev, 
         points
     );
     
-    // Create chart
+    // 創建圖表
     new Chart(procrastinationCtx, {
         type: 'line',
         data: {
@@ -469,8 +466,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Mean: ' + procrastinationStats.mean.toFixed(2) + ' minutes',
                         'Median: ' + procrastinationStats.median.toFixed(2) + ' minutes',
                         'Mode: 16-30 minutes',
-                        'Standard Deviation: ' + procrastinationStats.stdDev.toFixed(2) + ' minutes',
-                        'Skewness: ' + procrastinationStats.skewness.toFixed(2) + ' (' + procrastinationStats.distributionType + ')'
+                        'Standard Deviation: ' + procrastinationStats.stdDev.toFixed(2) + ' minutes'
                     ],
                     font: {
                         size: 12
@@ -496,7 +492,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Window scroll listener (show animation on scroll)
+    // 視窗滾動監聽器（滾動時顯示動畫）
     const animateOnScroll = function() {
         const elements = document.querySelectorAll('.card, .chart-wrapper');
         
@@ -511,21 +507,21 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     };
     
-    // Initial setup to hide elements
+    // 初始設置隱藏元素
     document.querySelectorAll('.card, .chart-wrapper').forEach(element => {
         element.style.opacity = '0';
         element.style.transform = 'translateY(20px)';
         element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
     });
     
-    // Listen for scroll events
+    // 監聽滾動事件
     window.addEventListener('scroll', animateOnScroll);
     
-    // Initial call to scroll animation
+    // 初始調用滾動動畫
     animateOnScroll();
 });
 
-// Function to calculate mean, median, standard deviation, and skewness
+// Function to calculate mean, median, and standard deviation
 function calculateStatistics(data) {
     // Calculate weighted values for mean and standard deviation
     let totalWeightedValue = 0;
@@ -550,16 +546,6 @@ function calculateStatistics(data) {
     const variance = sumSquaredDiffs / totalPercentage;
     const stdDev = Math.sqrt(variance);
     
-    // Calculate skewness
-    let sumCubedDiffs = 0;
-    
-    data.forEach(item => {
-        const diff = item.value - mean;
-        sumCubedDiffs += (diff * diff * diff) * item.percentage;
-    });
-    
-    const skewness = sumCubedDiffs / (totalPercentage * Math.pow(stdDev, 3));
-    
     // Calculate median (using cumulative percentages)
     let cumulativePercentage = 0;
     let median = 0;
@@ -583,21 +569,9 @@ function calculateStatistics(data) {
         }
     }
     
-    // Determine distribution type based on skewness with improved thresholds
-    let distributionType = 'Normal Distribution';
-    if (skewness > 1.0) {
-        distributionType = 'Right-skewed Distribution';
-    } else if (skewness < -1.0) {
-        distributionType = 'Left-skewed Distribution';
-    } else if (Math.abs(skewness) > 0.5) {
-        distributionType = skewness > 0 ? 'Moderately Right-skewed' : 'Moderately Left-skewed';
-    }
-    
     return {
         mean: mean,
         median: median,
-        stdDev: stdDev,
-        skewness: skewness,
-        distributionType: distributionType
+        stdDev: stdDev
     };
 }
