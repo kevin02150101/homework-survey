@@ -597,35 +597,37 @@ function generateNormalityObservations(homework, social, multitask, procrastinat
     
     // Count normal vs non-normal distributions
     const datasets = [homework, social, multitask, procrastination];
-    const names = ['Homework time', 'Social media time', 'Multitasking frequency', 'Procrastination time'];
+    const names = ['作業時間', '社群媒體時間', '多工頻率', '拖延時間'];
     
     let normalCount = 0;
     let rightSkewedCount = 0;
     let leftSkewedCount = 0;
     
     datasets.forEach((stats, index) => {
-        if (stats.normalityAssessment.includes('Normal distribution')) {
+        if (stats.isNormal) {
             normalCount++;
-            observations.push(`${names[index]}: Normally distributed`);
-        } else if (stats.normalityAssessment.includes('Right-skewed')) {
+            observations.push(`${names[index]}: 正態分布`);
+        } else if (stats.normalityAssessment.includes('右偏')) {
             rightSkewedCount++;
-            observations.push(`${names[index]}: Right-skewed (longer tail on right)`);
-        } else if (stats.normalityAssessment.includes('Left-skewed')) {
+            observations.push(`${names[index]}: 右偏分布（長尾在右側）`);
+        } else if (stats.normalityAssessment.includes('左偏')) {
             leftSkewedCount++;
-            observations.push(`${names[index]}: Left-skewed (longer tail on left)`);
+            observations.push(`${names[index]}: 左偏分布（長尾在左側）`);
+        } else {
+            observations.push(`${names[index]}: ${stats.normalityAssessment}`);
         }
     });
     
     // Add summary
     const total = datasets.length;
-    observations.push(`<strong>Overall:</strong> ${normalCount}/${total} datasets are normally distributed`);
+    observations.push(`<strong>整體評估:</strong> ${total}個數據集中有${normalCount}個呈現正態分布`);
     
     if (rightSkewedCount > 0) {
-        observations.push(`${rightSkewedCount} dataset(s) show right-skewed patterns (indicating most values are concentrated on lower end)`);
+        observations.push(`${rightSkewedCount}個數據集顯示右偏模式（表示大多數值集中在較低端）`);
     }
     
     if (leftSkewedCount > 0) {
-        observations.push(`${leftSkewedCount} dataset(s) show left-skewed patterns (indicating most values are concentrated on higher end)`);
+        observations.push(`${leftSkewedCount}個數據集顯示左偏模式（表示大多數值集中在較高端）`);
     }
     
     return observations.map(obs => `<li>${obs}</li>`).join('');
@@ -699,27 +701,48 @@ function calculateStatistics(data) {
     
     // Determine distribution type based on skewness and kurtosis
     let distributionType = 'Normal';
-    let normalityAssessment = 'Normal distribution';
-    
+    let normalityAssessment = '正態分布';
+    let isNormal = true;
+
+    // Check skewness first
     if (Math.abs(skewness) > 0.5) {
+        isNormal = false;
         if (skewness > 0.5) {
             distributionType = 'Right-skewed';
-            normalityAssessment = 'Right-skewed (not normal)';
+            normalityAssessment = '右偏分布（非正態）';
         } else {
             distributionType = 'Left-skewed';
-            normalityAssessment = 'Left-skewed (not normal)';
+            normalityAssessment = '左偏分布（非正態）';
         }
     }
-    
+
     // Check kurtosis for additional assessment
     if (Math.abs(kurtosis) > 0.5) {
-        if (kurtosis > 0.5) {
-            normalityAssessment += ' with heavy tails';
+        if (isNormal) {
+            isNormal = false;
+            if (kurtosis > 0.5) {
+                normalityAssessment = '尖峰分布（非正態）';
+                distributionType = 'Heavy-tailed';
+            } else {
+                normalityAssessment = '平峰分布（非正態）';
+                distributionType = 'Light-tailed';
+            }
         } else {
-            normalityAssessment += ' with light tails';
+            // Add kurtosis information to existing non-normal assessment
+            if (kurtosis > 0.5) {
+                normalityAssessment += '，且尾部較重';
+            } else if (kurtosis < -0.5) {
+                normalityAssessment += '，且尾部較輕';
+            }
         }
     }
-    
+
+    // If both skewness and kurtosis are within normal ranges, confirm normality
+    if (Math.abs(skewness) <= 0.5 && Math.abs(kurtosis) <= 0.5) {
+        normalityAssessment = '正態分布';
+        distributionType = 'Normal';
+    }
+
     return {
         mean: mean,
         median: median,
@@ -727,6 +750,7 @@ function calculateStatistics(data) {
         skewness: skewness,
         kurtosis: kurtosis,
         distributionType: distributionType,
-        normalityAssessment: normalityAssessment
+        normalityAssessment: normalityAssessment,
+        isNormal: isNormal
     };
 }
